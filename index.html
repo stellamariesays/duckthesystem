@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DUCK THE SYSTEM</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0a;
+      color: #fff;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    h1 {
+      font-size: 2.5rem;
+      letter-spacing: 0.15em;
+      margin-bottom: 50px;
+      text-transform: uppercase;
+      text-shadow: 0 0 30px rgba(250, 204, 21, 0.3);
+    }
+    .logos {
+      display: flex;
+      gap: 60px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .logo-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .logo-card img {
+      width: 350px;
+      height: 350px;
+      border-radius: 50%;
+      box-shadow: 0 0 40px rgba(250, 204, 21, 0.15);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .logo-card img:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 60px rgba(250, 204, 21, 0.3);
+    }
+    .logo-card h2 {
+      font-size: 1.2rem;
+      letter-spacing: 0.1em;
+      opacity: 0.7;
+    }
+    .downloads {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #facc15;
+      text-decoration: none;
+      padding: 12px 24px;
+      border: 1px solid #facc15;
+      border-radius: 8px;
+      transition: all 0.2s;
+      font-size: 0.95rem;
+      background: rgba(250, 204, 21, 0.05);
+    }
+    .btn:hover, .btn:active {
+      background: #facc15;
+      color: #0a0a0a;
+    }
+    .btn.pink {
+      color: #ec4899;
+      border-color: #ec4899;
+      background: rgba(236, 72, 153, 0.05);
+    }
+    .btn.pink:hover, .btn.pink:active {
+      background: #ec4899;
+      color: #0a0a0a;
+    }
+    .duck-section {
+      margin-top: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .duck-label {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: #facc15;
+    }
+    .duck-label.pink {
+      color: #ec4899;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+  <div class="content">
+    <h1>🦆 Duck The System</h1>
+    <div class="logos">
+      <div class="logo-card">
+        <img src="duck-the-system-circle.png" alt="Duck The System" />
+        <h2>Duck The System</h2>
+      </div>
+      <div class="logo-card">
+        <img src="duck-explorer-circle.png" alt="Duck Explorer" />
+        <h2>Duck Explorer</h2>
+      </div>
+    </div>
+    <div class="duck-section">
+      <div class="duck-label">🟡 Duck The System</div>
+      <div class="downloads">
+        <a class="btn" href="duck-the-system-circle.png" download="duck-the-system-circle.png">⬇ Circle PNG</a>
+        <a class="btn" href="duck-the-system-original.jpg" download="duck-the-system-original.jpg">⬇ Original JPG</a>
+      </div>
+    </div>
+    <div class="duck-section">
+      <div class="duck-label pink">🩷 Duck Explorer</div>
+      <div class="downloads">
+        <a class="btn pink" href="duck-explorer-circle.png" download="duck-explorer-circle.png">⬇ Circle PNG</a>
+        <a class="btn pink" href="duck-explorer-original.jpg" download="duck-explorer-original.jpg">⬇ Original JPG</a>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://esm.sh/three@0.170.0"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+
+    const canvas = document.getElementById('bg-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 12;
+
+    // Floating duck sprites
+    const textureLoader = new THREE.TextureLoader();
+    const duckYellow = textureLoader.load('duck-the-system-circle.png');
+    const duckPink = textureLoader.load('duck-explorer-circle.png');
+
+    const ducks = [];
+    function makeDuck(texture) {
+      const mat = new THREE.SpriteMaterial({ map: texture, transparent: true, opacity: 0.15 });
+      const sprite = new THREE.Sprite(mat);
+      const scale = 1.5 + Math.random() * 2;
+      sprite.scale.set(scale, scale, 1);
+      sprite.position.set(
+        (Math.random() - 0.5) * 16,
+        (Math.random() - 0.5) * 10,
+        (Math.random() - 0.5) * 6 - 2
+      );
+      scene.add(sprite);
+      ducks.push({
+        sprite,
+        baseOpacity: 0.10 + Math.random() * 0.12,
+        phase: Math.random() * Math.PI * 2,
+        ease: 0.02 + Math.random() * 0.04,  // different ducks chase at different speeds
+        offsetX: (Math.random() - 0.5) * 4,  // spread around cursor
+        offsetY: (Math.random() - 0.5) * 3,
+        bobSpeed: 0.3 + Math.random() * 0.5,
+        bobAmp: 0.2 + Math.random() * 0.4,
+      });
+    }
+
+    // Spawn ducks
+    for (let i = 0; i < 6; i++) makeDuck(duckYellow);
+    for (let i = 0; i < 6; i++) makeDuck(duckPink);
+
+    // Particle field
+    const particleCount = 500;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount; i++) {
+      pPos[i*3]   = (Math.random() - 0.5) * 30;
+      pPos[i*3+1] = (Math.random() - 0.5) * 20;
+      pPos[i*3+2] = (Math.random() - 0.5) * 15 - 3;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({ color: 0xfacc15, size: 0.02, transparent: true, opacity: 0.4 });
+    scene.add(new THREE.Points(pGeo, pMat));
+
+    // Mouse tracking for parallax
+    let mx = 0, my = 0;
+    window.addEventListener('mousemove', e => {
+      mx = (e.clientX / window.innerWidth - 0.5) * 2;
+      my = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+    // Touch support for mobile
+    window.addEventListener('touchmove', e => {
+      const touch = e.touches[0];
+      mx = (touch.clientX / window.innerWidth - 0.5) * 2;
+      my = (touch.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    // Animate
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // Mouse position in world coords
+      const worldMX = mx * 8;
+      const worldMY = -my * 5;
+
+      ducks.forEach(d => {
+        // Target = mouse + this duck's spread offset + bob
+        const destX = worldMX + d.offsetX;
+        const destY = worldMY + d.offsetY + Math.sin(t * d.bobSpeed + d.phase) * d.bobAmp;
+
+        // Chase the target with easing (each duck at its own speed)
+        d.sprite.position.x += (destX - d.sprite.position.x) * d.ease;
+        d.sprite.position.y += (destY - d.sprite.position.y) * d.ease;
+        d.sprite.material.opacity = d.baseOpacity + Math.sin(t + d.phase) * 0.04;
+      });
+
+      camera.position.set(0, 0, 12);
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
